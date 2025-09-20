@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinFamily - Gestão Financeira</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .auth-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            max-width: 500px;
+            margin: 50px auto;
+        }
+        
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+        
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7280;
+        }
+        
+        .auth-toggle a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Dashboard Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        /* Linha de Receitas */
+        .income-row {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, #dcfce7, #bbf7d0);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        /* Linha de Despesas */
+        .expense-row {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, #fee2e2, #fecaca);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        /* Linha de Saldos */
+        .balance-row {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, #e0e7ff, #c7d2fe);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .dashboard-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .section-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-header i {
+            font-size: 1.4rem;
+        }
+        
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .card-detail {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        
+        /* Cores específicas */
+        .income-header { color: #166534; }
+        .income-amount { color: #166534; }
+        .income-bg { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+        
+        .expense-header { color: #dc2626; }
+        .expense-amount { color: #dc2626; }
+        .expense-bg { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+        
+        .balance-header { color: #4f46e5; }
+        .balance-amount { color: #4f46e5; }
+        .balance-bg { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); }
+        
+        .overdue-header { color: #ea580c; }
+        .overdue-amount { color: #ea580c; }
+        .overdue-bg { background: linear-gradient(135deg, #ffedd5, #fed7aa); }
+        
+        .week-header { color: #2563eb; }
+        .week-amount { color: #2563eb; }
+        .week-bg { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        
+        /* Conteúdo principal */
+        .content-area {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .income-row, .expense-row, .balance-row {
+                grid-column: 1;
+            }
+        }
+        
+        .form-section, .transactions-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .type-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .expense-btn {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .income-btn {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .type-btn.active {
+            transform: scale(1.05);
+        }
+        
+        .expense-btn.active {
+            background-color: #fecaca;
+            color: #b91c1c;
+            box-shadow: 0 4px 6px rgba(220, 38, 38, 0.2);
+        }
+        
+        .income-btn.active {
+            background-color: #bbf7d0;
+            color: #15803d;
+            box-shadow: 0 4px 6px rgba(22, 163, 74, 0.2);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .transactions-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-item:hover {
+            background-color: #f8fafc;
+        }
+        
+        .transaction-received {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .transaction-to-receive {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .transaction-overdue-income {
+            background-color: #fff7ed;
+            border: 1px solid #fed7aa;
+        }
+        
+        .transaction-paid {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .transaction-to-pay {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .transaction-week {
+            background-color: #dbeafe;
+            border: 1px solid #93c5fd;
+        }
+        
+        .transaction-overdue {
+            background-color: #fff7ed;
+            border: 1px solid #fed7aa;
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .transaction-received .transaction-title { color: #166534; }
+        .transaction-to-receive .transaction-title { color: #1d4ed8; }
+        .transaction-overdue-income .transaction-title { color: #c2410c; }
+        .transaction-paid .transaction-title { color: #166534; }
+        .transaction-to-pay .transaction-title { color: #1d4ed8; }
+        .transaction-week .transaction-title { color: #1d4ed8; }
+        .transaction-overdue .transaction-title { color: #c2410c; }
+        
+        .transaction-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .income-amount {
+            color: #10b981;
+        }
+        
+        .expense-amount {
+            color: #ef4444;
+        }
+        
+        .transaction-actions {
+            position: relative;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #64748b;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            z-index: 100;
+            min-width: 180px;
+            display: none;
+        }
+        
+        .dropdown-menu.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #374151;
+            font-size: 0.95rem;
+            transition: background-color 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-received { background-color: #dcfce7; color: #16a34a; }
+        .status-to-receive { background-color: #dbeafe; color: #1d4ed8; }
+        .status-overdue-income { background-color: #ffe4b5; color: #c2410c; }
+        .status-paid { background-color: #dcfce7; color: #16a34a; }
+        .status-to-pay { background-color: #dbeafe; color: #1d4ed8; }
+        .status-week { background-color: #bfdbfe; color: #1d4ed8; }
+        .status-overdue { background-color: #ffe4b5; color: #c2410c; }
+        .status-pending { background-color: #e5e7eb; color: #374151; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #64748b;
+        }
+        
+        /* Wallets Section */
+        .wallets-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-top: 30px;
+        }
+        
+        .wallets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .wallet-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f9fafb;
+        }
+        
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .wallet-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+        
+        .wallet-percentage {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .wallet-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        
+        .wallet-description {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+        
+        .wallet-progress {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .wallet-progress-bar {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .wallet-progress-50 { background-color: #fbbf24; width: 50%; }
+        .wallet-progress-20 { background-color: #3b82f6; width: 20%; }
+        .wallet-progress-10 { background-color: #ef4444; width: 10%; }
+        .wallet-progress-20-invest { background-color: #10b981; width: 20%; }
+        
+        /* Wallet Settings */
+        .wallet-settings {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f1f5f9;
+            border-radius: 8px;
+        }
+        
+        .wallet-setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .wallet-setting-input {
+            width: 80px;
+            padding: 5px;
+            text-align: center;
+        }
+        
+        /* Hidden sections */
+        .hidden {
+            display: none;
+        }
+        
+        /* Logout button */
+        .logout-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* Loading indicator */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Seção de Autenticação -->
+    <div id="authSection" class="auth-section">
+        <h2 id="authTitle" class="section-title">
+            <i class="fas fa-user-lock"></i>
+            <span id="authTitleText">Login</span>
+        </h2>
+        <form id="authForm" class="auth-form">
+            <div class="form-group">
+                <label for="username">Nome de Usuário</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="authSubmitBtn">
+                <span id="authSubmitText">Entrar</span>
+            </button>
+        </form>
+        <div class="auth-toggle">
+            <span id="authToggleText">Não tem uma conta? </span>
+            <a href="#" id="authToggleLink">Cadastre-se</a>
+        </div>
+    </div>
+
+    <!-- Aplicação Principal (inicialmente oculta) -->
+    <div id="app" class="hidden">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <h1>FinFamily</h1>
+                </div>
+                <div class="user-actions">
+                    <span id="currentUser"></span>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- Dashboard Layout Profissional -->
+            <div class="dashboard-layout">
+                <!-- Linha de Receitas -->
+                <div class="income-row">
+                    <div class="dashboard-section">
+                        <div class="section-header income-header">
+                            <i class="fas fa-arrow-trend-up"></i>
+                            <span>Receitas</span>
+                        </div>
+                        <div class="card-container">
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-coins"></i>
+                                    <span>Receita Total</span>
+                                </div>
+                                <div class="card-amount income-amount" id="totalIncome">R$ 0,00</div>
+                                <div class="card-detail" id="incomeDetail">Recebida: R$ 0,00 | A Receber: R$ 0,00</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Recebida</span>
+                                </div>
+                                <div class="card-amount income-amount" id="receivedIncome">R$ 0,00</div>
+                                <div class="card-detail" id="receivedIncomeCount">0 receitas recebidas no mês</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-clock"></i>
+                                    <span>A Receber</span>
+                                </div>
+                                <div class="card-amount income-amount" id="toReceiveIncome">R$ 0,00</div>
+                                <div class="card-detail" id="toReceiveIncomeCount">0 receitas a receber</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Linha de Despesas -->
+                <div class="expense-row">
+                    <div class="dashboard-section">
+                        <div class="section-header expense-header">
+                            <i class="fas fa-arrow-trend-down"></i>
+                            <span>Despesas</span>
+                        </div>
+                        <div class="card-container">
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <span>Gastos Totais</span>
+                                </div>
+                                <div class="card-amount expense-amount" id="totalExpenses">R$ 0,00</div>
+                                <div class="card-detail" id="expensesDetail">Pagos: R$ 0,00 | A Pagar: R$ 0,00</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Pagas</span>
+                                </div>
+                                <div class="card-amount expense-amount" id="paidExpenses">R$ 0,00</div>
+                                <div class="card-detail" id="paidExpensesCount">0 despesas pagas no mês</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-calendar-week"></i>
+                                    <span>Vencendo Esta Semana</span>
+                                </div>
+                                <div class="card-amount expense-amount" id="dueThisWeek">R$ 0,00</div>
+                                <div class="card-detail" id="dueThisWeekCount">0 despesas a vencer nos próximos 7 dias</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span>Vencidas</span>
+                                </div>
+                                <div class="card-amount expense-amount" id="overdueExpenses">R$ 0,00</div>
+                                <div class="card-detail" id="overdueExpensesCount">0 despesas não pagas após vencimento</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Linha de Saldos -->
+                <div class="balance-row">
+                    <div class="dashboard-section">
+                        <div class="section-header balance-header">
+                            <i class="fas fa-scale-balanced"></i>
+                            <span>Saldos</span>
+                        </div>
+                        <div class="card-container">
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-wallet"></i>
+                                    <span>Saldo Atual Mês Corrente</span>
+                                </div>
+                                <div class="card-amount balance-amount" id="currentBalance">R$ 0,00</div>
+                                <div class="card-detail">É o saldo na presente data, entre receitas e despesas de competência do mes corrente</div>
+                            </div>
+                            
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Saldo Previsto Mês Corrente</span>
+                                </div>
+                                <div class="card-amount balance-amount" id="expectedBalance">R$ 0,00</div>
+                                <div class="card-detail">É o saldo previsto pelo somatório de receitas e despesas previstas, no último dia do mês corrente</div>
+                            </div>
+                            
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-history"></i>
+                                    <span>Saldo Acumulado Anterior</span>
+                                </div>
+                                <div class="card-amount balance-amount" id="previousAccumulatedBalance">R$ 0,00</div>
+                                <div class="card-detail">É o saldo referente ao saldo final efetivo no mês anterior</div>
+                            </div>
+                            
+                            <div class="dashboard-card">
+                                <div class="card-title">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Saldo Total Acumulado Previsto</span>
+                                </div>
+                                <div class="card-amount balance-amount" id="totalAccumulatesExpectedBalance">R$ 0,00</div>
+                                <div class="card-detail">É o saldo referente à soma do saldo acumulado no mês anterior mais o saldo total efetivo no último dia do mês corrente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="wallets-section">
+                <h2 class="section-title">
+                    <i class="fas fa-piggy-bank"></i>
+                    Carteiras
+                </h2>
+                <div class="wallets-grid" id="walletsGrid">
+                    <!-- Carteiras serão inseridas aqui pelo JavaScript -->
+                </div>
+                <div class="wallet-settings" id="walletSettings">
+                    <!-- Configurações das carteiras serão inseridas aqui pelo JavaScript -->
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-plus-circle"></i>
+                        Adicionar Transação
+                    </h2>
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label for="description">Descrição</label>
+                            <input type="text" id="description" placeholder="Ex: Salário, Aluguel, Supermercado" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amount">Valor (R$)</label>
+                            <input type="number" id="amount" step="0.01" placeholder="0,00" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date">Data</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <div class="type-buttons">
+                                <button type="button" class="type-btn expense-btn active" data-type="expense">
+                                    <i class="fas fa-minus-circle"></i> Despesa
+                                </button>
+                                <button type="button" class="type-btn income-btn" data-type="income">
+                                    <i class="fas fa-plus-circle"></i> Receita
+                                </button>
+                            </div>
+                            <input type="hidden" id="type" value="expense">
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-save"></i> Adicionar Transação
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="transactions-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-receipt"></i>
+                        Transações do Mês
+                    </h2>
+                    <div class="transactions-list" id="transactionsList">
+                        <!-- Lista de transações será inserida aqui pelo JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado da aplicação
+        let state = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('finfamily_users')) || {},
+            transactions: JSON.parse(localStorage.getItem('finfamily_transactions')) || {},
+            wallets: JSON.parse(localStorage.getItem('finfamily_wallets')) || {
+                'Despesas Correntes': 50,
+                'Lazer e Diversão': 20,
+                'Emergências': 10,
+                'Investimentos': 20
+            },
+            openMenuId: null
+        };
+
+        // Funções utilitárias
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(amount);
+        };
+
+        const formatDate = (dateString) => {
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    return 'Data inválida';
+                }
+                return date.toLocaleDateString('pt-BR');
+            } catch (error) {
+                return 'Data inválida';
+            }
+        };
+
+        // Funções de persistência
+        const saveToLocalStorage = () => {
+            localStorage.setItem('finfamily_users', JSON.stringify(state.users));
+            localStorage.setItem('finfamily_transactions', JSON.stringify(state.transactions));
+            localStorage.setItem('finfamily_wallets', JSON.stringify(state.wallets));
+        };
+
+        // Funções de autenticação
+        const registerUser = (username, password) => {
+            if (state.users[username]) {
+                alert('Usuário já existe!');
+                return false;
+            }
+            
+            state.users[username] = {
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+            
+            saveToLocalStorage();
+            return true;
+        };
+
+        const loginUser = (username, password) => {
+            if (!state.users[username]) {
+                alert('Usuário não encontrado!');
+                return false;
+            }
+            
+            if (state.users[username].password !== password) {
+                alert('Senha incorreta!');
+                return false;
+            }
+            
+            state.currentUser = username;
+            document.getElementById('currentUser').textContent = `Olá, ${username}`;
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            render();
+            return true;
+        };
+
+        const logoutUser = () => {
+            state.currentUser = null;
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('authForm').reset();
+        };
+
+        // Funções de manipulação de transações
+        const addTransaction = (transaction) => {
+            if (!state.currentUser) return;
+            
+            if (!state.transactions[state.currentUser]) {
+                state.transactions[state.currentUser] = [];
+            }
+            
+            const newTransaction = {
+                ...transaction,
+                id: Date.now(),
+                paid: false,
+                deleted: false,
+            };
+            
+            state.transactions[state.currentUser].push(newTransaction);
+            saveToLocalStorage();
+            render();
+        };
+
+        const updateTransaction = (id, updates) => {
+            if (!state.currentUser) return;
+            
+            if (!state.transactions[state.currentUser]) return;
+            
+            state.transactions[state.currentUser] = state.transactions[state.currentUser].map(transaction => 
+                transaction.id === id 
+                    ? { ...transaction, ...updates } 
+                    : transaction
+            );
+            
+            saveToLocalStorage();
+            render();
+        };
+
+        const updateWalletPercentage = (walletName, percentage) => {
+            state.wallets[walletName] = parseFloat(percentage);
+            saveToLocalStorage();
+            render();
+        };
+
+        // Funções de cálculo (CORRIGIDAS conforme perspectiva contábil)
+        const getCurrentMonthTransactions = () => {
+            if (!state.currentUser || !state.transactions[state.currentUser]) return [];
+            
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            return state.transactions[state.currentUser].filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate.getMonth() === currentMonth && 
+                       transactionDate.getFullYear() === currentYear &&
+                       !transaction.deleted;
+            });
+        };
+
+        // Receita Total: soma das receitas Recebida + A Receber
+        const calculateTotalIncome = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            return currentTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Gastos Totais: soma dos gastos Pagos + A Pagar
+        const calculateTotalExpenses = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            return currentTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Receita Recebida: Receita creditada até o momento atual
+        const calculateReceivedIncome = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions
+                .filter(t => t.type === 'income' && t.paid && new Date(t.date) <= now)
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Receita A Receber: receita com previsão de ser creditada do momento atual até o último dia do mês
+        const calculateExpectedIncome = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions
+                .filter(t => t.type === 'income' && !t.paid && new Date(t.date) >= now)
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Gastos Pagos: soma dos gastos realizados até a data atual
+        const calculatePaidExpenses = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions
+                .filter(t => t.type === 'expense' && t.paid && new Date(t.date) <= now)
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Gastos A Pagar: gastos previstos a serem realizados do momento atual até o último dia do mês
+        const calculateExpectedExpenses = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions
+                .filter(t => t.type === 'expense' && !t.paid && new Date(t.date) >= now)
+                .reduce((sum, transaction) => sum + parseFloat(transaction.amount || 0), 0);
+        };
+
+        // Saldo Atual: resultado entre receitas menos despesas até o momento atual
+        const calculateCurrentBalance = () => {
+            return calculateReceivedIncome() - calculatePaidExpenses();
+        };
+
+        // Saldo Previsto: resultado entre a receita total menos os gastos totais
+        const calculateExpectedBalance = () => {
+            return calculateTotalIncome() - calculateTotalExpenses();
+        };
+
+        // Saldo Acumulado Anterior: saldo final efetivo no mês anterior
+        const calculatePreviousAccumulateBalance = () => {
+            if (!state.currentUser || !state.transactions[state.currentUser]) return 0;
+            
+            const now = new Date();
+            const previousMonth = now.getMonth() - 1;
+            const previousYear = now.getFullYear();
+            
+            // Ajustar ano se for janeiro
+            const adjustedYear = previousMonth < 0 ? previousYear - 1 : previousYear;
+            const adjustedMonth = previousMonth < 0 ? 11 : previousMonth;
+            
+            const previousMonthTransactions = state.transactions[state.currentUser].filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate.getMonth() === adjustedMonth && 
+                       transactionDate.getFullYear() === adjustedYear &&
+                       !transaction.deleted;
+            });
+            
+            let previousBalance = 0;
+            previousMonthTransactions.forEach(transaction => {
+                if (transaction.type === 'income') {
+                    previousBalance += parseFloat(transaction.amount || 0);
+                } else if (transaction.type === 'expense') {
+                    previousBalance -= parseFloat(transaction.amount || 0);
+                }
+            });
+            
+            return previousBalance;
+        };
+
+        // Saldo Total Acumulado Previsto: soma do saldo acumulado no mês anterior mais o saldo total efetivo no último dia do mês corrente
+        const calculateTotalAccumulateExpectedBalance = () => {
+            const previousAccumulateBalance = calculatePreviousAccumulateBalance();
+            const expectedBalance = calculateExpectedBalance();
+            return previousAccumulateBalance + expectedBalance;
+        };
+
+        // Receitas Recebidas: todas as receitas recebidas dentro do mês vigente
+        const getReceivedIncomeTransactions = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions.filter(transaction => {
+                return transaction.type === 'income' && transaction.paid && new Date(transaction.date) <= now;
+            });
+        };
+
+        // Receitas A Receber: todas as receitas a serem recebidas dentro do mês vigente
+        const getToReceiveIncomeTransactions = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions.filter(transaction => {
+                return transaction.type === 'income' && !transaction.paid && new Date(transaction.date) >= now;
+            });
+        };
+
+        // Receitas Atrasadas: receitas não recebidas após o dia do vencimento
+        const getOverdueIncomeTransactions = () => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const currentTransactions = getCurrentMonthTransactions();
+            
+            return currentTransactions.filter(transaction => {
+                const dueDate = new Date(transaction.date);
+                dueDate.setHours(0, 0, 0, 0);
+                return transaction.type === 'income' && !transaction.paid && dueDate < today;
+            });
+        };
+
+        // Despesas Pagas: todas as despesas pagas dentro do mês vigente
+        const getPaidExpenseTransactions = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions.filter(transaction => {
+                return transaction.type === 'expense' && transaction.paid && new Date(transaction.date) <= now;
+            });
+        };
+
+        // Despesas A Pagar: todas as despesas a serem pagas dentro do mês vigente
+        const getToPayExpenseTransactions = () => {
+            const currentTransactions = getCurrentMonthTransactions();
+            const now = new Date();
+            
+            return currentTransactions.filter(transaction => {
+                return transaction.type === 'expense' && !transaction.paid && new Date(transaction.date) >= now;
+            });
+        };
+
+        // Despesas Vencendo Esta Semana: despesas que vencerão entre o primeiro sábado do mês até a próxima sexta-feira
+        const getDueThisWeekTransactions = () => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            
+            const currentTransactions = getCurrentMonthTransactions();
+            return currentTransactions.filter(transaction => {
+                const dueDate = new Date(transaction.date);
+                dueDate.setHours(0, 0, 0, 0);
+                return transaction.type === 'expense' && !transaction.paid && 
+                       dueDate >= today && dueDate <= nextWeek;
+            });
+        };
+
+        // Despesas Vencidas: despesas não pagas após o dia do vencimento
+        const getOverdueExpenseTransactions = () => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const currentTransactions = getCurrentMonthTransactions();
+            
+            return currentTransactions.filter(transaction => {
+                const dueDate = new Date(transaction.date);
+                dueDate.setHours(0, 0, 0, 0);
+                return transaction.type === 'expense' && !transaction.paid && dueDate < today;
+            });
+        };
+
+        // Componentes
+        const renderDashboard = () => {
+            // Cálculos
+            const totalIncome = calculateTotalIncome();
+            const totalExpenses = calculateTotalExpenses();
+            const receivedIncome = calculateReceivedIncome();
+            const expectedIncome = calculateExpectedIncome();
+            const paidExpenses = calculatePaidExpenses();
+            const expectedExpenses = calculateExpectedExpenses();
+            const currentBalance = calculateCurrentBalance();
+            const expectedBalance = calculateExpectedBalance();
+            const previousAccumulateBalance = calculatePreviousAccumulateBalance();
+            const totalAccumulateExpectedBalance = calculateTotalAccumulateExpectedBalance();
+            
+            const receivedIncomeTransactions = getReceivedIncomeTransactions();
+            const toReceiveIncomeTransactions = getToReceiveIncomeTransactions();
+            const paidExpenseTransactions = getPaidExpenseTransactions();
+            const dueThisWeekTransactions = getDueThisWeekTransactions();
+            const overdueExpenseTransactions = getOverdueExpenseTransactions();
+
+            // Atualização do dashboard
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('incomeDetail').textContent = `Recebida: ${formatCurrency(receivedIncome)} | A Receber: ${formatCurrency(expectedIncome)}`;
+            
+            document.getElementById('receivedIncome').textContent = formatCurrency(receivedIncome);
+            document.getElementById('receivedIncomeCount').textContent = `${receivedIncomeTransactions.length} receitas recebidas no mês`;
+            
+            document.getElementById('toReceiveIncome').textContent = formatCurrency(expectedIncome);
+            document.getElementById('toReceiveIncomeCount').textContent = `${toReceiveIncomeTransactions.length} receitas a receber`;
+            
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('expensesDetail').textContent = `Pagos: ${formatCurrency(paidExpenses)} | A Pagar: ${formatCurrency(expectedExpenses)}`;
+            
+            document.getElementById('paidExpenses').textContent = formatCurrency(paidExpenses);
+            document.getElementById('paidExpensesCount').textContent = `${paidExpenseTransactions.length} despesas pagas no mês`;
+            
+            const dueThisWeekTotal = dueThisWeekTransactions.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+            document.getElementById('dueThisWeek').textContent = formatCurrency(dueThisWeekTotal);
+            document.getElementById('dueThisWeekCount').textContent = `${dueThisWeekTransactions.length} despesas a vencer nos próximos 7 dias`;
+            
+            const overdueExpensesTotal = overdueExpenseTransactions.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+            document.getElementById('overdueExpenses').textContent = formatCurrency(overdueExpensesTotal);
+            document.getElementById('overdueExpensesCount').textContent = `${overdueExpenseTransactions.length} despesas não pagas após vencimento`;
+            
+            document.getElementById('currentBalance').textContent = formatCurrency(currentBalance);
+            document.getElementById('expectedBalance').textContent = formatCurrency(expectedBalance);
+            document.getElementById('previousAccumulatedBalance').textContent = formatCurrency(previousAccumulateBalance);
+            document.getElementById('totalAccumulatesExpectedBalance').textContent = formatCurrency(totalAccumulateExpectedBalance);
+        };
+
+        const renderWallets = () => {
+            const totalIncome = calculateTotalIncome();
+            
+            // Valores percentuais configuráveis
+            const walletEntries = Object.entries(state.wallets);
+            
+            const walletsGrid = document.getElementById('walletsGrid');
+            walletsGrid.innerHTML = walletEntries.map(([name, percentage]) => {
+                const amount = totalIncome * (percentage / 100);
+                let progressClass = '';
+                
+                if (percentage === 50) progressClass = 'wallet-progress-50';
+                else if (percentage === 20) progressClass = name === 'Investimentos' ? 'wallet-progress-20-invest' : 'wallet-progress-20';
+                else if (percentage === 10) progressClass = 'wallet-progress-10';
+                
+                return `
+                    <div class="wallet-card">
+                        <div class="wallet-header">
+                            <div class="wallet-title">${name}</div>
+                            <div class="wallet-percentage">${percentage}%</div>
+                        </div>
+                        <div class="wallet-amount">${formatCurrency(amount)}</div>
+                        <div class="wallet-description">Alocação conforme percentual da receita total</div>
+                        <div class="wallet-progress">
+                            <div class="wallet-progress-bar ${progressClass}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        const renderWalletSettings = () => {
+            const walletEntries = Object.entries(state.wallets);
+            
+            const walletSettings = document.getElementById('walletSettings');
+            walletSettings.innerHTML = `
+                <h3>Configuração das Carteiras (%)</h3>
+                ${walletEntries.map(([name, percentage]) => `
+                    <div class="wallet-setting-item">
+                        <span>${name}:</span>
+                        <input type="number" class="wallet-setting-input" id="wallet-${name}" 
+                               value="${percentage}" min="0" max="100"
+                               onchange="updateWalletPercentage('${name}', this.value)">
+                    </div>
+                `).join('')}
+            `;
+        };
+
+        const renderTransactions = () => {
+            const transactionsToShow = getCurrentMonthTransactions();
+            const transactionsList = document.getElementById('transactionsList');
+            
+            if (transactionsToShow.length === 0) {
+                transactionsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h3>Nenhuma transação encontrada</h3>
+                        <p>Adicione sua primeira transação para começar a controlar suas finanças.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            transactionsList.innerHTML = transactionsToShow.map(transaction => {
+                const transactionDate = new Date(transaction.date);
+                const today = new Date();
+                t
