@@ -661,21 +661,6 @@
         .logout-btn:hover {
             background-color: rgba(255,255,255,0.1);
         }
-        
-        /* Loading indicator */
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -695,9 +680,7 @@
                 <label for="password">Senha</label>
                 <input type="password" id="password" required>
             </div>
-            <button type="submit" class="btn btn-primary" id="authSubmitBtn">
-                <span id="authSubmitText">Entrar</span>
-            </button>
+            <button type="submit" class="btn btn-primary" id="authSubmitBtn">Entrar</button>
         </form>
         <div class="auth-toggle">
             <span id="authToggleText">Não tem uma conta? </span>
@@ -1363,4 +1346,211 @@
             transactionsList.innerHTML = transactionsToShow.map(transaction => {
                 const transactionDate = new Date(transaction.date);
                 const today = new Date();
-                t
+                today.setHours(0, 0, 0, 0);
+                transactionDate.setHours(0, 0, 0, 0);
+                
+                let statusClass = '';
+                let statusText = '';
+                
+                if (transaction.type === 'income') {
+                    if (transaction.paid) {
+                        statusClass = 'status-received';
+                        statusText = 'RECEBIDO';
+                    } else if (transactionDate < today) {
+                        statusClass = 'status-overdue-income';
+                        statusText = 'ATRASADA';
+                    } else {
+                        statusClass = 'status-to-receive';
+                        statusText = 'A RECEBER';
+                    }
+                } else {
+                    if (transaction.paid) {
+                        statusClass = 'status-paid';
+                        statusText = 'PAGO';
+                    } else if (transactionDate < today) {
+                        statusClass = 'status-overdue';
+                        statusText = 'VENCIDA';
+                    } else {
+                        const nextWeek = new Date(today);
+                        nextWeek.setDate(today.getDate() + 7);
+                        if (transactionDate >= today && transactionDate <= nextWeek) {
+                            statusClass = 'status-week';
+                            statusText = 'VENCENDO ESTA SEMANA';
+                        } else {
+                            statusClass = 'status-to-pay';
+                            statusText = 'A PAGAR';
+                        }
+                    }
+                }
+                
+                let transactionClass = '';
+                if (transaction.type === 'income') {
+                    if (transaction.paid) transactionClass = 'transaction-received';
+                    else if (transactionDate < today) transactionClass = 'transaction-overdue-income';
+                    else transactionClass = 'transaction-to-receive';
+                } else {
+                    if (transaction.paid) transactionClass = 'transaction-paid';
+                    else if (transactionDate < today) transactionClass = 'transaction-overdue';
+                    else {
+                        const nextWeek = new Date(today);
+                        nextWeek.setDate(today.getDate() + 7);
+                        if (transactionDate >= today && transactionDate <= nextWeek) {
+                            transactionClass = 'transaction-week';
+                        } else {
+                            transactionClass = 'transaction-to-pay';
+                        }
+                    }
+                }
+                
+                return `
+                    <div class="transaction-item ${transactionClass}">
+                        <div class="transaction-info">
+                            <div class="transaction-title">${transaction.description}</div>
+                            <div class="transaction-meta">
+                                <span><i class="far fa-calendar"></i> ${formatDate(transaction.date)}</span>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </div>
+                        </div>
+                        <div class="transaction-amount ${transaction.type === 'income' ? 'income-amount' : 'expense-amount'}">
+                            ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}
+                        </div>
+                        <div class="transaction-actions">
+                            <button class="action-btn" onclick="toggleMenu(${transaction.id})">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="dropdown-menu ${state.openMenuId === transaction.id ? 'show' : ''}" id="menu-${transaction.id}">
+                                <a href="#" class="dropdown-item" onclick="handleMenuAction('baixar', ${transaction.id})">
+                                    <i class="fas fa-check-circle"></i> ${transaction.paid ? 'Marcar como Pendente' : 'Baixar'}
+                                </a>
+                                <a href="#" class="dropdown-item" onclick="handleMenuAction('editar', ${transaction.id})">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="#" class="dropdown-item" onclick="handleMenuAction('excluir', ${transaction.id})">
+                                    <i class="fas fa-trash-alt"></i> Excluir
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Funções de interação
+        const toggleMenu = (id) => {
+            state.openMenuId = state.openMenuId === id ? null : id;
+            renderTransactions();
+        };
+
+        const handleMenuAction = (action, transactionId) => {
+            switch (action) {
+                case 'baixar':
+                    if (!state.currentUser || !state.transactions[state.currentUser]) return;
+                    
+                    const transaction = state.transactions[state.currentUser].find(t => t.id === transactionId);
+                    updateTransaction(transactionId, { paid: !transaction.paid });
+                    break;
+                case 'excluir':
+                    if (confirm('Tem certeza que deseja excluir esta transação?')) {
+                        updateTransaction(transactionId, { deleted: true });
+                    }
+                    break;
+                case 'editar':
+                    alert('Funcionalidade de edição em desenvolvimento');
+                    break;
+            }
+            state.openMenuId = null;
+        };
+
+        // Renderização
+        const render = () => {
+            if (!state.currentUser) return;
+            
+            renderDashboard();
+            renderWallets();
+            renderWalletSettings();
+            renderTransactions();
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Definir data atual no campo de data
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            
+            // Toggle entre login e cadastro
+            document.getElementById('authToggleLink').addEventListener('click', (e) => {
+                e.preventDefault();
+                const isLogin = document.getElementById('authTitleText').textContent === 'Login';
+                
+                if (isLogin) {
+                    document.getElementById('authTitleText').textContent = 'Cadastro';
+                    document.getElementById('authSubmitBtn').textContent = 'Cadastrar';
+                    document.getElementById('authToggleText').innerHTML = 'Já tem uma conta? ';
+                    document.getElementById('authToggleLink').textContent = 'Faça login';
+                } else {
+                    document.getElementById('authTitleText').textContent = 'Login';
+                    document.getElementById('authSubmitBtn').textContent = 'Entrar';
+                    document.getElementById('authToggleText').innerHTML = 'Não tem uma conta? ';
+                    document.getElementById('authToggleLink').textContent = 'Cadastre-se';
+                }
+            });
+            
+            // Formulário de autenticação
+            document.getElementById('authForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const isLogin = document.getElementById('authTitleText').textContent === 'Login';
+                
+                if (isLogin) {
+                    loginUser(username, password);
+                } else {
+                    if (registerUser(username, password)) {
+                        alert('Cadastro realizado com sucesso! Faça login para continuar.');
+                        document.getElementById('authToggleLink').click(); // Simula clique para voltar ao login
+                    }
+                }
+            });
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+            
+            // Adicionar event listeners para transações
+            document.getElementById('transactionForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const description = document.getElementById('description').value;
+                const amount = parseFloat(document.getElementById('amount').value);
+                const date = document.getElementById('date').value;
+                const type = document.getElementById('type').value;
+                
+                if (description && amount && date) {
+                    addTransaction({ description, amount, date, type });
+                    document.getElementById('transactionForm').reset();
+                    document.getElementById('date').value = new Date().toISOString().split('T')[0];
+                }
+            });
+            
+            // Event listeners para botões de tipo
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('type').value = btn.dataset.type;
+                });
+            });
+            
+            // Fechar menus ao clicar fora
+            document.addEventListener('click', (e) => {
+                if (state.openMenuId && !e.target.closest('.transaction-actions')) {
+                    state.openMenuId = null;
+                    renderTransactions();
+                }
+            });
+        });
+        
+        // Tornar as funções globais para uso no HTML
+        window.updateWalletPercentage = updateWalletPercentage;
+        window.toggleMenu = toggleMenu;
+        window.handleMenuAction = handleMenuAction;
+    </script>
+</body>
+</html>
